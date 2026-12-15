@@ -252,11 +252,13 @@ class AnimeSailProvider : MainAPI() {
                         url = link.url,
                         INFER_TYPE
                     ) {
-                        this.referer = mainUrl
+                        this.referer = this.referer
                         this.quality = if (link.type == ExtractorLinkType.M3U8) link.quality else quality
                             ?: Qualities.Unknown.value
                         this.type = link.type
-                        this.headers = link.headers
+                        this.headers = mapOf(
+                            "Accept" to "video/webm,video/ogg,video/*;q=0.9,application/ogg;q=0.7,audio/*;q=0.6,*/*;q=0.5",
+                        )
                         this.extractorData = link.extractorData
                     }
                 )
