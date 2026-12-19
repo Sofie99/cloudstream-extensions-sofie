@@ -236,7 +236,7 @@ class KuramanimeProvider : MainAPI() {
             cookies = cookies
         )
 
-        val tokenKey = tokenRes.text
+        val tokenKey = tokenRes.parsedSafe<Token>()?.token
         cookies = tokenRes.cookies
 
         headers = mapOf(
@@ -319,6 +319,10 @@ class KuramanimeProvider : MainAPI() {
         val MIX_AUTH_TOKEN: String?,
         val MIX_PAGE_TOKEN_KEY: String?,
         val MIX_STREAM_SERVER_KEY: String?,
+    )
+
+    data class Token(
+        val token: String?,
     )
 
 }

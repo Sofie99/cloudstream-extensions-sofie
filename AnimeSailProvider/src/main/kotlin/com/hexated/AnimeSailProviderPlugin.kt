@@ -11,6 +11,5 @@ class AnimeSailProviderPlugin: Plugin() {
         // All providers should be added in this manner. Please don't edit the providers list directly.
         registerMainAPI(AnimeSailProvider())
         registerExtractorAPI(Miiiixdrop())
-        registerExtractorAPI(M4Upload2())
     }
 }

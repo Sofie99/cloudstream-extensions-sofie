@@ -29,6 +29,8 @@ class AnimeSailProvider : MainAPI() {
         TvType.OVA
     )
 
+    private val mp4UploadUrl = "https://mp4upload.com"
+
     companion object {
         fun getType(t: String): TvType {
             return if (t.contains("OVA", true) || t.contains("Special")) TvType.OVA
@@ -225,7 +227,7 @@ class AnimeSailProvider : MainAPI() {
                                 )
                             }
                     }
-
+                    iframe.startsWith(mp4UploadUrl) -> invokeMp4Upload2(iframe, quality, mainUrl, subtitleCallback, callback)
                     else -> {
                         loadFixedExtractor(iframe, quality, mainUrl, subtitleCallback, callback)
                     }
@@ -234,6 +236,31 @@ class AnimeSailProvider : MainAPI() {
         }
 
         return true
+    }
+
+    private suspend fun invokeMp4Upload2(
+        url: String,
+        quality: Int?,
+        referer: String?,
+        subtitleCallback: (SubtitleFile) -> Unit,
+        callback: (ExtractorLink) -> Unit,
+    ) {
+        val idMatch = Regex("""mp4upload\.com/(embed-|)([A-Za-z0-9]*)""")
+        val realUrl = idMatch.find(url)?.groupValues?.get(2)?.let { id ->
+            "$mp4UploadUrl/embed-$id.html"
+        } ?: url
+        val link = app.get(realUrl).document.select("video").attr("src")
+
+        callback.invoke(
+            newExtractorLink(
+                "Mp4Upload",
+                "Mp4Upload",
+                link,
+            ) {
+                this.referer = url
+                this.quality = quality ?: Qualities.Unknown.value
+            }
+        )
     }
 
     private suspend fun loadFixedExtractor(
